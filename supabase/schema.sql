@@ -163,10 +163,9 @@ using (public.is_app_admin())
 with check (public.is_app_admin());
 
 drop policy if exists "Anyone can insert contact messages" on public.contacts;
-create policy "Anyone can insert contact messages"
-on public.contacts for insert
-to anon, authenticated
-with check (true);
+-- Only validated Next.js ingestion routes may insert, using a server-only credential.
+revoke insert on public.contacts from anon, authenticated;
+grant insert on public.contacts to service_role;
 
 drop policy if exists "Admins can read contact messages" on public.contacts;
 create policy "Admins can read contact messages"
@@ -175,10 +174,8 @@ to authenticated
 using (public.is_app_admin());
 
 drop policy if exists "Anyone can insert chat logs" on public.chat_logs;
-create policy "Anyone can insert chat logs"
-on public.chat_logs for insert
-to anon, authenticated
-with check (true);
+revoke insert on public.chat_logs from anon, authenticated;
+grant insert on public.chat_logs to service_role;
 
 drop policy if exists "Admins can read chat logs" on public.chat_logs;
 create policy "Admins can read chat logs"
@@ -187,10 +184,8 @@ to authenticated
 using (public.is_app_admin());
 
 drop policy if exists "Anyone can insert page views" on public.page_views;
-create policy "Anyone can insert page views"
-on public.page_views for insert
-to anon, authenticated
-with check (true);
+revoke insert on public.page_views from anon, authenticated;
+grant insert on public.page_views to service_role;
 
 drop policy if exists "Admins can read page views" on public.page_views;
 create policy "Admins can read page views"

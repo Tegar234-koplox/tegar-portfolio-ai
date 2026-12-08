@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { createOpenAIClient } from '@/lib/openai/client';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createIngestionSupabaseClient } from '@/lib/supabase/ingestion';
 import {
   calculateEstimate,
   createHeuristicAnalysis,
 } from '@/lib/pricing/estimate';
-import { projectAnalysisSchema } from '@/lib/pricing/schema';
+import { chatRequestSchema, projectAnalysisSchema } from '@/lib/pricing/schema';
+import { getUserAgent, readJsonBody, RequestError } from '@/lib/security/request';
+import { hashClientIp, securityEvent } from '@/lib/security/metadata';
+import { acquireChatSlot } from '@/lib/security/concurrency';
+import { MAX_ASSISTANT_MESSAGE_CHARS } from '@/lib/chat/history';
 import { allowedFeatureKeys } from '@/lib/pricing/config';
 import {
   getClientIp,
@@ -124,6 +128,7 @@ type ChatRequestBody = {
 type ResponseSource = 'openai' | 'local';
 
 export async function POST(request: Request) {
+  let releaseSlot: (() => void) | null = null;
   const requestLanguage = getRequestLanguage(request);
   const ip = getClientIp(request);
   const limit = rateLimit({
@@ -140,7 +145,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const rawBody = (await request.json()) as ChatRequestBody;
+    const parsedBody = chatRequestSchema.safeParse(await readJsonBody(request, 65_536));
+    if (!parsedBody.success) {
+      return NextResponse.json({ error: requestLanguage === 'en' ? 'Invalid chat payload or conversation limit exceeded.' : 'Payload chat tidak valid atau riwayat terlalu panjang.' }, { status: 400, headers: getRateLimitHeaders(limit) });
+    }
+    const rawBody = parsedBody.data;
     const preferredLanguage = normalizeLanguage(rawBody.language ?? requestLanguage);
     const body = normalizeRequestBody(rawBody);
 
@@ -184,6 +193,10 @@ function hasStudentProjectServiceContext(text: string) {
     )
   );
 }
+    const globalLimit = rateLimit({ key: 'chat-global', limit: 60, windowMs: 60_000 });
+    if (!globalLimit.allowed) return NextResponse.json({ error: getChatErrorMessage('rateLimit', preferredLanguage) }, { status: 429, headers: getRateLimitHeaders(globalLimit) });
+    releaseSlot = acquireChatSlot();
+    if (!releaseSlot) return NextResponse.json({ error: getChatErrorMessage('rateLimit', preferredLanguage) }, { status: 503, headers: { ...getRateLimitHeaders(limit), 'Retry-After': '5' } });
     const client = createOpenAIClient();
     const pricingIntent = shouldUsePricingMode(
       latestMessage,
@@ -256,7 +269,8 @@ function hasStudentProjectServiceContext(text: string) {
       { headers: getRateLimitHeaders(limit) },
     );
   } catch (error) {
-    console.error('Chatbot route failed:', error);
+    if (error instanceof RequestError) return NextResponse.json({ error: error.message }, { status: error.status, headers: getRateLimitHeaders(limit) });
+    securityEvent('chat_request_failed');
 
     return NextResponse.json(
       {
@@ -264,9 +278,10 @@ function hasStudentProjectServiceContext(text: string) {
       },
       { status: 500, headers: getRateLimitHeaders(limit) },
     );
+  } finally {
+    releaseSlot?.();
   }
 }
-
 function normalizeLanguage(value: unknown): ChatLanguage {
   return value === 'en' ? 'en' : 'id';
 }
@@ -600,17 +615,16 @@ async function createConversationalReply({
         model: process.env.OPENAI_MODEL ?? 'gpt-5.4-mini',
         instructions: `${PORTFOLIO_ASSISTANT_INSTRUCTIONS}\n${getAssistantLanguageInstruction(language)}`,
         input: conversationText,
+        max_output_tokens: 2048,
+        store: false,
       });
 
-      if (response.output_text?.trim()) {
+      if (response.output_text?.trim() && response.output_text.trim().length <= MAX_ASSISTANT_MESSAGE_CHARS) {
         reply = response.output_text.trim();
         source = 'openai';
       }
-    } catch (openAiError) {
-      console.warn(
-        'OpenAI unavailable. Using local assistant fallback.',
-        openAiError,
-      );
+    } catch {
+      securityEvent('chat_upstream_fallback');
     }
   }
 
@@ -633,6 +647,8 @@ async function createPricingAnalysis({
         model: process.env.OPENAI_MODEL ?? 'gpt-5.4-mini',
         instructions: PRICE_ANALYSIS_INSTRUCTIONS,
         input: userOnlyConversationText,
+        max_output_tokens: 2048,
+        store: false,
         text: {
           format: {
             type: 'json_schema',
@@ -650,16 +666,10 @@ async function createPricingAnalysis({
         analysis = parsed.data;
         source = 'openai';
       } else {
-        console.warn(
-          'OpenAI response schema invalid. Using local fallback.',
-          parsed.error,
-        );
+        securityEvent('chat_upstream_schema_rejected');
       }
-    } catch (openAiError) {
-      console.warn(
-        'OpenAI unavailable. Using local pricing fallback.',
-        openAiError,
-      );
+    } catch {
+      securityEvent('chat_pricing_fallback');
     }
   }
 
@@ -1153,7 +1163,7 @@ async function saveChatLog({
   estimate: any | null;
 }) {
   try {
-    const supabase = createServerSupabaseClient();
+    const supabase = createIngestionSupabaseClient();
 
     if (supabase) {
       const { error: logError } = await supabase.from('chat_logs').insert({
@@ -1165,27 +1175,15 @@ async function saveChatLog({
         project_type: estimate?.project_type ?? null,
         detected_features: estimate?.detected_feature_keys ?? [],
         multiplier_total: estimate?.multiplier_total ?? null,
-        user_agent: request.headers.get('user-agent'),
-        ip_hash: ip === 'unknown' ? null : await hashIp(ip),
+        user_agent: getUserAgent(request),
+        ip_hash: hashClientIp(ip),
       });
 
       if (logError) {
-        console.warn('Failed to save chat log:', logError);
+        securityEvent('chat_storage_failed');
       }
     }
-  } catch (logError) {
-    console.warn('Chat log skipped:', logError);
+  } catch {
+    securityEvent('chat_storage_failed');
   }
-}
-
-async function hashIp(value: string) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(
-    `${value}:${process.env.ANALYTICS_SALT ?? 'local-dev'}`,
-  );
-  const digest = await crypto.subtle.digest('SHA-256', data);
-
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
 }

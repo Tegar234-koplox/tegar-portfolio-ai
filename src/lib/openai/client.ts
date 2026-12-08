@@ -7,5 +7,5 @@ export function createOpenAIClient() {
     return null;
   }
 
-  return new OpenAI({ apiKey });
+  return new OpenAI({ apiKey, timeout: 15_000, maxRetries: 0 });
 }

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Textarea } from '@/components/ui/Textarea';
 import { useLanguage } from '@/lib/i18n/LanguageProvider';
+import { MAX_USER_MESSAGE_CHARS, prepareChatHistory } from '@/lib/chat/history';
 
 type Message = {
   role: 'user' | 'assistant';
@@ -114,7 +115,7 @@ export function Chatbot({ mode = 'embedded' }: ChatbotProps) {
     ];
 
     const messagesForApi =
-      removeInitialAssistantMessage(nextMessages);
+      prepareChatHistory(removeInitialAssistantMessage(nextMessages));
 
     setMessages(nextMessages);
     setInput('');
@@ -384,6 +385,7 @@ export function Chatbot({ mode = 'embedded' }: ChatbotProps) {
         >
           <div className="flex min-w-0 items-end gap-2">
             <Textarea
+              maxLength={MAX_USER_MESSAGE_CHARS}
               value={input}
               onChange={(event) =>
                 setInput(event.target.value)
@@ -482,6 +484,7 @@ export function Chatbot({ mode = 'embedded' }: ChatbotProps) {
           }}
         >
           <Textarea
+            maxLength={MAX_USER_MESSAGE_CHARS}
             value={input}
             onChange={(event) =>
               setInput(event.target.value)
