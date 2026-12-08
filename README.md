@@ -114,7 +114,7 @@ http://localhost:3000
 
 1. Buat project di Supabase.
 2. Buka SQL Editor.
-3. Jalankan isi file `supabase/schema.sql`.
+3. Jalankan isi file `supabase/schema.sql`, lalu `supabase/migrations/20261208_lock_ingestion.sql`.
 4. Buka Authentication → Users.
 5. Buat user admin dengan email dan password milikmu.
 6. Jalankan SQL berikut untuk menjadikan user tersebut admin:
@@ -126,6 +126,9 @@ where email = 'email-kamu@example.com';
 ```
 
 7. Ambil `Project URL` dan `anon key`, lalu isi ke `.env.local`.
+8. Isi `SUPABASE_SERVICE_ROLE_KEY` di environment server untuk insert contact, chat log, dan analytics. Key ini tidak boleh memakai prefix `NEXT_PUBLIC_`, masuk bundle browser, atau disimpan di Git. Tanpa key server, contact/analytics mengembalikan 503; chat tetap menjawab tanpa menyimpan log.
+
+Untuk database yang sudah ada, deploy kredensial dan kode ingestion server terlebih dahulu, verifikasi API, lalu terapkan migrasi dengan perubahan hak INSERT. Migrasi tidak dijalankan otomatis dan tidak menghapus data. Jangan membuka kembali INSERT anonim untuk mengatasi kegagalan konfigurasi. Lihat `docs/SECURITY_DECISIONS.md` untuk urutan rilis dan batas verifikasi.
 
 Schema sudah membuat:
 
@@ -190,7 +193,37 @@ Rate limit saat ini memakai in-memory Map:
 | `/api/contact` | 5 request / 10 menit / IP |
 | `/api/analytics/track` | 60 request / menit / IP |
 
-Ini cukup untuk starter project dan demo portfolio. Untuk produksi dengan traffic tinggi, ganti ke Redis/Upstash supaya konsisten antar serverless instance.
+Limiter lokal memiliki kapasitas maksimum 5.000 identitas, menolak identitas baru saat penuh, dan mengirim `Retry-After` untuk 429. Chat juga dibatasi 60 request global/menit dan 4 request aktif per proses. Batas ini belum konsisten antar instance/restart; produksi memerlukan limiter atomik terdistribusi serta WAF/CDN dan batas resource hosting.
+
+Vercel memakai header IP platform. Pada host lain, identitas default berbagi bucket konservatif; atur `TRUSTED_PROXY_IP_HEADER` hanya jika proxy menimpa header tersebut dengan satu alamat IP dan akses langsung ke origin diblokir. Header dari klien tidak boleh dipercaya.
+
+Body JSON dibatasi berdasarkan byte aktual: analytics 4 KB, contact 16 KB, chat 64 KB; deadline baca 5 detik. Chat menerima maksimal 10 pesan dengan total 16.000 karakter, batas 2.000 karakter per pesan user dan 8.000 per pesan assistant. OpenAI dibatasi 2.048 token output/15 detik tanpa retry otomatis. Frontend mengirim 10 pesan terakhir. Jika `ANALYTICS_SALT` belum berupa secret minimal 32 karakter, hash IP opsional tidak disimpan.
+
+## Pengujian keamanan
+
+```bash
+npm run test:security
+npm run typecheck
+npm run lint
+npm run build
+node scripts/security-secrets.cjs
+npm audit --json --ignore-scripts
+```
+
+Pengujian integrasi memakai layanan asli dan harus dipilih secara eksplisit. Jalankan aplikasi lokal di `127.0.0.1:3100`, kemudian:
+
+```bash
+node scripts/security-live.cjs --headers
+node scripts/security-live.cjs --negative --expect-hardened
+node scripts/security-live.cjs --chat
+node scripts/security-live.cjs --providers
+node scripts/security-live.cjs --database --expect-locked
+node scripts/security-live.cjs --flows
+node scripts/security-live.cjs --verify-marker security-audit-UUID-DARI-FLOW
+node scripts/security-backend-error.cjs
+```
+
+`--database` menguji baca anonim dan satu insert bertanda per tabel; setelah migrasi insert harus ditolak. `--flows` membuat data audit nyata serta memicu satu notifikasi email ke penerima terkonfigurasi. `--providers` hanya memeriksa izin membaca domain Resend; hasilnya bukan bukti pengiriman email. Jalankan tiap kelompok dengan limiter dalam window baru atau proses lokal baru. Tidak ada layanan tiruan dalam harness ini. Tanpa Supabase aktif dan kredensial server, hasil integrasi database tetap belum terverifikasi.
 
 ## Proteksi spam contact form
 

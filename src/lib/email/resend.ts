@@ -36,6 +36,7 @@ export async function sendContactNotification(payload: ContactPayload): Promise<
   `;
 
   const response = await fetch('https://api.resend.com/emails', {
+    signal: AbortSignal.timeout(8_000),
     method: 'POST',
     headers: {
       Authorization: `Bearer ${apiKey}`,
@@ -51,9 +52,10 @@ export async function sendContactNotification(payload: ContactPayload): Promise<
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    return { skipped: false, ok: false, error: errorText };
+    void response.body?.cancel().catch(() => undefined);
+    return { skipped: false, ok: false, error: 'notification_failed' };
   }
 
+  void response.body?.cancel().catch(() => undefined);
   return { skipped: false, ok: true };
 }

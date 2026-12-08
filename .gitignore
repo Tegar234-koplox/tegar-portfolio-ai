@@ -4,6 +4,9 @@ out
 .env
 .env.local
 .env.production
+.env.*
+!.env.example
+.security-npm-cache/
 .vercel
 .DS_Store
 npm-debug.log*

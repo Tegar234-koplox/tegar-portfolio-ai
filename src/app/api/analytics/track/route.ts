@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createIngestionSupabaseClient } from '@/lib/supabase/ingestion';
 import { getClientIp, getRateLimitHeaders, rateLimit } from '@/lib/security/rate-limit';
+import { getUserAgent, readJsonBody, RequestError } from '@/lib/security/request';
+import { hashClientIp, securityEvent } from '@/lib/security/metadata';
 
 const analyticsPayloadSchema = z.object({
-  path: z.string().min(1).max(300),
-  referrer: z.string().max(700).nullable().optional(),
-  sessionId: z.string().min(8).max(120).optional(),
+  path: z.string().min(1).max(300).regex(/^\/[^?#\u0000-\u001f]*$/),
+  referrer: z.string().max(700).url().refine(value => /^https?:\/\//i.test(value)).nullable().optional(),
+  sessionId: z.string().min(8).max(120).regex(/^[a-zA-Z0-9-]+$/).optional(),
   screen: z.string().max(40).optional(),
-});
+}).strict();
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
@@ -19,31 +21,30 @@ export async function POST(request: Request) {
   }
 
   try {
-    const payload = analyticsPayloadSchema.parse(await request.json());
-    const supabase = createServerSupabaseClient();
+    const parsed = analyticsPayloadSchema.safeParse(await readJsonBody(request, 4096));
+    if (!parsed.success) return NextResponse.json({ error: 'Payload analytics tidak valid.' }, { status: 400, headers: getRateLimitHeaders(limit) });
+    const payload = parsed.data;
+    const supabase = createIngestionSupabaseClient();
 
-    if (supabase) {
-      await supabase.from('page_views').insert({
+    if (!supabase) return NextResponse.json({ error: 'Layanan analytics belum tersedia.' }, { status: 503, headers: getRateLimitHeaders(limit) });
+
+    const { error } = await supabase.from('page_views').insert({
         path: payload.path,
         referrer: payload.referrer ?? null,
         session_id: payload.sessionId ?? null,
         screen: payload.screen ?? null,
-        user_agent: request.headers.get('user-agent'),
-        ip_hash: ip === 'unknown' ? null : await hashIp(ip),
-      });
+        user_agent: getUserAgent(request),
+        ip_hash: hashClientIp(ip),
+    });
+    if (error) {
+      securityEvent('analytics_storage_failed');
+      return NextResponse.json({ error: 'Layanan analytics belum tersedia.' }, { status: 503, headers: getRateLimitHeaders(limit) });
     }
 
     return NextResponse.json({ ok: true }, { headers: getRateLimitHeaders(limit) });
-  } catch {
-    return NextResponse.json({ error: 'Payload analytics tidak valid.' }, { status: 400, headers: getRateLimitHeaders(limit) });
+  } catch (error) {
+    if (error instanceof RequestError) return NextResponse.json({ error: error.message }, { status: error.status, headers: getRateLimitHeaders(limit) });
+    securityEvent('analytics_request_failed');
+    return NextResponse.json({ error: 'Layanan analytics belum tersedia.' }, { status: 503, headers: getRateLimitHeaders(limit) });
   }
-}
-
-async function hashIp(value: string) {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(`${value}:${process.env.ANALYTICS_SALT ?? 'local-dev'}`);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
 }

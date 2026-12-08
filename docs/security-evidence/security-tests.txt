@@ -1,0 +1,27 @@
+
+> tegar-portfolio-ai@1.0.0 test:security
+> node --require ./tests/security/register.cjs --test tests/security/*.test.cjs
+
+✔ untrusted forwarding headers cannot select an unlimited number of client identities (84.5807ms)
+✔ limiter returns HTTP retry metadata and denies request 3 after limit 2 (31.3327ms)
+✔ production browser policy prevents framing, MIME sniffing and sensitive caching (8.455ms)
+✔ ordinary long conversations remain valid by dropping whole old messages, preserving the latest input (5.0712ms)
+✔ limiter fails closed for new keys at capacity and preserves active counters (54.3329ms)
+✔ trusted proxy IP validates syntax and canonicalizes IPv6; unconfigured headers are ignored (75.7104ms)
+✔ four active chat requests exhaust slots, release is idempotent and ordinary work resumes (0.5235ms)
+✔ optional IP hash has no predictable fallback and uses a secret HMAC (20.9297ms)
+✔ real Markdown renderer encodes raw HTML and blocks script URL schemes, preserving ordinary links (3176.8504ms)
+✔ bounded JSON permits legitimate Unicode and exactly the byte boundary (387.1887ms)
+✔ rejects oversize declared length, actual chunked bytes, malformed JSON and invalid UTF-8 (195.8694ms)
+✔ stalled stream terminates on the real read deadline (24.1792ms)
+✔ rejects cross-site, wrong MIME, encoding and large metadata before processing (6.0459ms)
+✔ chat schema rejects invalid types, extra fields, roles, conflicting copies and overlong history (2.9645ms)
+✔ contact schema validates server-side timing, known keys and boundary lengths (1.1338ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6410.2322
