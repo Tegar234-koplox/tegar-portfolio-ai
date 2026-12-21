@@ -34,6 +34,7 @@ export function FeaturedProjectsSection() {
             const shortDescription = getLocalizedText(project, 'shortDescription', language);
             const problem = getLocalizedText(project, 'problem', language);
             const solution = getLocalizedText(project, 'solution', language);
+            const impact = getLocalizedText(project, 'impact', language);
 
             return (
               <Card key={project.id} className="overflow-hidden bg-[#b9e5ff]/95 p-0 dark:bg-[#223d52]/95">
@@ -80,6 +81,15 @@ export function FeaturedProjectsSection() {
                       </div>
                     </div>
 
+                    {impact ? (
+                      <div className="mt-4 border-2 border-[#241b15] bg-[#d9f0d0] p-4 shadow-[3px_3px_0_rgba(36,27,21,0.35)] dark:bg-[#294c46]">
+                        <p className="text-xs font-black uppercase tracking-[0.2em] text-[#254f46] dark:text-[#b5e8d5]">
+                          {language === 'en' ? 'Impact' : 'Dampak'}
+                        </p>
+                        <p className="mt-2 text-sm font-medium leading-6 text-[#17263a] dark:text-[#f0f6f8]">{impact}</p>
+                      </div>
+                    ) : null}
+
                     <div className="mt-6">
                       <p className="text-xs font-black uppercase tracking-[0.2em] text-[#315f7a] dark:text-[#a9d8ef]">
                         {text.projects.techStack}
@@ -91,38 +101,40 @@ export function FeaturedProjectsSection() {
                       </div>
                     </div>
 
-                    <div className="mt-6">
-                      <p className="text-xs font-black uppercase tracking-[0.2em] text-[#315f7a] dark:text-[#a9d8ef]">
-                        {text.projects.screenshotPreview}
-                      </p>
+                    {project.screenshots.length > 0 ? (
+                      <div className="mt-6">
+                        <p className="text-xs font-black uppercase tracking-[0.2em] text-[#315f7a] dark:text-[#a9d8ef]">
+                          {text.projects.screenshotPreview}
+                        </p>
 
-                      <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                        {project.screenshots.slice(0, 3).map((screenshot) => {
-                          const screenshotTitle = getLocalizedText(screenshot, 'title', language);
+                        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                          {project.screenshots.slice(0, 3).map((screenshot) => {
+                            const screenshotTitle = getLocalizedText(screenshot, 'title', language);
 
-                          return (
-                            <a
-                              key={screenshot.imageUrl}
-                              href={screenshot.imageUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="group overflow-hidden border-2 border-[#241b15] bg-[#8fd3f4] shadow-[3px_3px_0_rgba(36,27,21,0.35)] transition hover:-translate-y-1 dark:bg-[#31546b]"
-                            >
-                              <div className="relative aspect-video w-full overflow-hidden border-b-2 border-[#241b15] bg-[#72bee7] dark:bg-[#1c3749]">
-                                <Image
-                                  src={screenshot.imageUrl}
-                                  alt={screenshotTitle}
-                                  fill
-                                  sizes="(max-width: 640px) 100vw, 240px"
-                                  className="object-contain p-2 transition duration-300 group-hover:scale-105"
-                                />
-                              </div>
-                              <p className="p-2 text-xs font-bold text-[#17263a] dark:text-[#f6edcf]">{screenshotTitle}</p>
-                            </a>
-                          );
-                        })}
+                            return (
+                              <a
+                                key={screenshot.imageUrl}
+                                href={screenshot.imageUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="group overflow-hidden border-2 border-[#241b15] bg-[#8fd3f4] shadow-[3px_3px_0_rgba(36,27,21,0.35)] transition hover:-translate-y-1 dark:bg-[#31546b]"
+                              >
+                                <div className="relative aspect-video w-full overflow-hidden border-b-2 border-[#241b15] bg-[#72bee7] dark:bg-[#1c3749]">
+                                  <Image
+                                    src={screenshot.imageUrl}
+                                    alt={screenshotTitle}
+                                    fill
+                                    sizes="(max-width: 640px) 100vw, 240px"
+                                    className="object-contain p-2 transition duration-300 group-hover:scale-105"
+                                  />
+                                </div>
+                                <p className="p-2 text-xs font-bold text-[#17263a] dark:text-[#f6edcf]">{screenshotTitle}</p>
+                              </a>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
+                    ) : null}
 
                     <div className="mt-7 flex flex-wrap gap-3">
                       {project.liveDemoUrl ? (
