@@ -21,6 +21,8 @@ export type FeaturedProject = {
   problem_en?: string;
   solution: string;
   solution_en?: string;
+  impact?: string;
+  impact_en?: string;
   techStack: string[];
   features: string[];
   features_en?: string[];
