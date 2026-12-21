@@ -7,8 +7,8 @@ export const featuredProjects: FeaturedProject[] = [
     category: 'Aplikasi HR Internal',
     category_en: 'Internal HR Application',
     year: '2026',
-    role: 'Full Stack Developer (Magang)',
-    role_en: 'Full Stack Developer (Apprenticeship)',
+    role: 'Full Stack Developer MagangHub',
+    role_en: 'Full Stack Developer MagangHub',
     shortDescription:
       'Dasbor analitik SDM internal untuk Panasonic. Saya mengembangkan antarmuka dan fitur HR dengan Laravel, React, dan Inertia.js, terhubung ke basis data Microsoft SQL Server yang sudah digunakan perusahaan.',
     shortDescription_en:
