@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect x="18" y="18" width="764" height="464" rx="24" fill="#10293e" stroke="#081827" stroke-width="8"/>
+  <rect x="54" y="58" width="692" height="384" rx="12" fill="#15354d" stroke="#42687e" stroke-width="2"/>
+  <text x="84" y="108" fill="#82dfdd" font-family="monospace" font-weight="bold" font-size="17" letter-spacing="3">PANASONIC / CASE STUDY</text>
+  <text x="84" y="174" fill="#effaff" font-family="sans-serif" font-weight="bold" font-size="50">HR Dashboard</text>
+  <path d="M84 204h632" stroke="#42687e" stroke-width="2"/>
+  <g fill="#204962" stroke="#50839a" stroke-width="2">
+    <rect x="84" y="239" width="194" height="106" rx="8"/>
+    <rect x="303" y="239" width="194" height="106" rx="8"/>
+    <rect x="522" y="239" width="194" height="106" rx="8"/>
+  </g>
+  <g font-family="monospace" text-anchor="middle" font-weight="bold" font-size="17" fill="#effaff">
+    <text x="181" y="298">HR ANALYTICS</text>
+    <text x="400" y="298">RETIREMENT</text>
+    <text x="619" y="298">ACCESS CONTROL</text>
+  </g>
+  <text x="84" y="399" fill="#a8cbdc" font-family="monospace" font-size="16">ILLUSTRATION / NO INTERNAL DATA</text>
+</svg>

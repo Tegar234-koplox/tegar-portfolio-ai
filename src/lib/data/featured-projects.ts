@@ -2,64 +2,46 @@ import type { FeaturedProject } from '@/types/featured-project';
 
 export const featuredProjects: FeaturedProject[] = [
   {
-    id: 'ai-portfolio',
-    title: 'AI Portfolio Website',
-    category: 'Full Stack Web App',
+    id: 'panasonic-hr',
+    title: 'Panasonic HR Dashboard',
+    category: 'Aplikasi HR Internal',
+    category_en: 'Internal HR Application',
     year: '2026',
-    status: 'Completed',
-    role: 'Full Stack Developer & UI/UX Designer',
+    status: 'Proyek Magang',
+    status_en: 'Apprenticeship Project',
+    role: 'Full Stack Developer (Magang)',
+    role_en: 'Full Stack Developer (Apprenticeship)',
     shortDescription:
-      'Portfolio dinamis dengan admin dashboard, chatbot estimator harga, contact notification, upload foto, analytics sederhana, dan deployment production.',
+      'Dasbor analitik SDM internal untuk Panasonic. Saya mengembangkan antarmuka dan fitur HR dengan Laravel, React, dan Inertia.js, terhubung ke basis data Microsoft SQL Server yang sudah digunakan perusahaan.',
     shortDescription_en:
-      'A dynamic portfolio with an admin dashboard, pricing estimator chatbot, contact notifications, photo upload, simple analytics, and production deployment.',
+      'An internal HR analytics dashboard for Panasonic. I developed HR features and interfaces with Laravel, React, and Inertia.js, integrating with the company’s existing Microsoft SQL Server database.',
     problem:
-      'Portfolio statis sulit dikelola, tidak punya alur lead/contact yang rapi, dan tidak membantu calon klien memahami estimasi harga project.',
+      'Tim HR membutuhkan satu tempat untuk memantau data karyawan dan melihat siapa yang mendekati Masa Persiapan Pensiun (MPP), tanpa memindahkan basis data yang sudah ada.',
     problem_en:
-      'A static portfolio is difficult to manage, lacks a clear lead/contact flow, and does not help potential clients understand project price estimates.',
+      'HR needed a single place to monitor employee data and identify who was approaching the pre-retirement preparation period, without replacing the existing database.',
     solution:
-      'Membangun portfolio berbasis Next.js dan Supabase dengan dashboard admin, chatbot estimator, contact form, email notification, upload foto, dan analytics.',
+      'Saya mengintegrasikan data HR yang sudah ada, membangun dasbor dan modul pensiun dengan impor/ekspor Excel, serta menambahkan akses berbasis peran dan autentikasi dua faktor.',
     solution_en:
-      'Built a Next.js and Supabase-based portfolio with an admin dashboard, estimator chatbot, contact form, email notifications, photo upload, and analytics.',
-    techStack: [
-      'Next.js',
-      'TypeScript',
-      'Tailwind CSS',
-      'Supabase',
-      'OpenAI API',
-      'Resend',
-      'Vercel',
-    ],
+      'I integrated existing HR data, built the dashboard and retirement module with Excel import and export, and added role-based access and two-factor authentication.',
+    impact:
+      'Dasbor menyatukan pemantauan data karyawan dan jadwal pensiun. Notifikasi enam bulan sebelum MPP membantu tim HR menyiapkan tindak lanjut lebih awal, dan ekspor Excel mendukung proses verifikasi.',
+    impact_en:
+      'The dashboard brings employee monitoring and retirement planning into one place. Notifications six months before the preparation period give HR an earlier signal to follow up, and Excel exports support verification.',
+    techStack: ['Laravel', 'React', 'Inertia.js', 'Microsoft SQL Server', 'Playwright', 'PHPUnit'],
     features: [
-      'Admin-only content management',
-      'Skills and experience update',
-      'AI/local pricing estimator',
-      'Contact form with email notification',
-      'Simple traffic analytics',
-      'Image upload via Supabase Storage',
+      'Analitik SDM dan pemantauan data karyawan',
+      'Notifikasi enam bulan sebelum MPP dan impor/ekspor Excel',
+      'Antarmuka Indonesia/Inggris, akses berbasis peran, dan autentikasi dua faktor',
     ],
-    coverImage: '/projects/ai-portfolio/cover.png',
-    screenshots: [
-      {
-        title: 'Homepage',
-        imageUrl: '/projects/ai-portfolio/homepage.png',
-      },
-      {
-        title: 'Admin Dashboard',
-        imageUrl: '/projects/ai-portfolio/admin-dashboard.png',
-      },
-      {
-        title: 'AI Chatbot',
-        imageUrl: '/projects/ai-portfolio/chatbot.png',
-      },
-      {
-        title: 'Contact Form',
-        imageUrl: '/projects/ai-portfolio/contact-form.png',
-      },
+    features_en: [
+      'HR analytics and employee monitoring',
+      'Six-month pre-retirement notifications and Excel import/export',
+      'Indonesian/English interface, role-based access, and two-factor authentication',
     ],
-    pdfUrl: '/projects/ai-portfolio/overview.pdf',
-    githubUrl: 'https://github.com/Tegar234-koplox/tegar-portfolio-ai',
+    coverImage: '/projects/panasonic-hr/cover.svg',
+    screenshots: [],
   },
-  
+
   {
     id: 'stock-redesign',
     title: 'Stock Management UI Redesign',
