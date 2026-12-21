@@ -7,8 +7,6 @@ export const featuredProjects: FeaturedProject[] = [
     category: 'Aplikasi HR Internal',
     category_en: 'Internal HR Application',
     year: '2026',
-    status: 'Proyek Magang',
-    status_en: 'Apprenticeship Project',
     role: 'Full Stack Developer (Magang)',
     role_en: 'Full Stack Developer (Apprenticeship)',
     shortDescription:
@@ -38,8 +36,24 @@ export const featuredProjects: FeaturedProject[] = [
       'Six-month pre-retirement notifications and Excel import/export',
       'Indonesian/English interface, role-based access, and two-factor authentication',
     ],
-    coverImage: '/projects/panasonic-hr/cover.svg',
-    screenshots: [],
+    coverImage: '/projects/panasonic-hr/preloader.png',
+    screenshots: [
+      {
+        title: 'Dasbor Eksekutif',
+        title_en: 'Executive Dashboard',
+        imageUrl: '/projects/panasonic-hr/executive-dashboard.jpg',
+      },
+      {
+        title: 'Analitik Magang',
+        title_en: 'Internship Analytics',
+        imageUrl: '/projects/panasonic-hr/internship-analytics.png',
+      },
+      {
+        title: 'Detail Turnover',
+        title_en: 'Turnover Detail',
+        imageUrl: '/projects/panasonic-hr/turnover-detail.png',
+      },
+    ],
   },
 
   {

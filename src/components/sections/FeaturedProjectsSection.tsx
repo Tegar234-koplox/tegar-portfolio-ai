@@ -56,7 +56,7 @@ export function FeaturedProjectsSection() {
                     <div className="mb-4 flex flex-wrap gap-2">
                       <Badge>{category}</Badge>
                       <Badge>{project.year}</Badge>
-                      <Badge>{status}</Badge>
+                      {status ? <Badge>{status}</Badge> : null}
                     </div>
 
                     <h3 className="text-2xl font-black tracking-tight text-[#17263a] dark:text-[#f6edcf]">{title}</h3>

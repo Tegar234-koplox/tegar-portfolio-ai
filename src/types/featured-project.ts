@@ -11,7 +11,7 @@ export type FeaturedProject = {
   category: string;
   category_en?: string;
   year: string;
-  status: string;
+  status?: string;
   status_en?: string;
   role: string;
   role_en?: string;
