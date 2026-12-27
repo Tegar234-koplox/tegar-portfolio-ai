@@ -1,5 +1,5 @@
 import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { fallbackPortfolioData } from '@/lib/data/fallback';
+import { fallbackPortfolioData, correctLegacyImersaDates } from '@/lib/data/fallback';
 import type { Experience, PortfolioData, Profile, Skill } from '@/types/portfolio';
 
 export async function getPortfolioData(): Promise<PortfolioData> {
@@ -19,9 +19,9 @@ export async function getPortfolioData(): Promise<PortfolioData> {
     return fallbackPortfolioData;
   }
 
-  return {
+  return correctLegacyImersaDates({
     profile: (profileResult.data as Profile | null) ?? fallbackPortfolioData.profile,
     skills: (skillsResult.data as Skill[] | null) ?? fallbackPortfolioData.skills,
     experiences: (experiencesResult.data as Experience[] | null) ?? fallbackPortfolioData.experiences,
-  };
+  });
 }

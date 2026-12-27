@@ -229,7 +229,7 @@ insert into public.profiles (name, headline, about, photo_url)
 select
   'Tegar Sang Putra',
   'Full Stack Developer | UI/UX Enthusiast | Area Supervisor',
-  'Saya membangun website, aplikasi berbasis web, dan antarmuka digital yang rapi, responsif, serta berorientasi pada kebutuhan bisnis. Fokus saya adalah menggabungkan pemahaman operasional, desain, dan engineering agar solusi yang dibuat bukan hanya menarik, tetapi juga berguna.',
+  'Saya membangun website, aplikasi berbasis web, dan antarmuka digital yang rapi, responsif, serta berorientasi pada kebutuhan bisnis. Fokus saya adalah menggabungkan pemahaman operasional, desain, dan engineering agar solusi yang dibuat bukan hanya menarik, tetapi juga berguna. Saya pernah magang selama 6 bulan (Nov 2023–Apr 2024) di PT Imersa Solusi Teknologi sebagai UI/UX Designer dan Front-End Developer.',
   '/avatar.png'
 where not exists (select 1 from public.profiles);
 
@@ -267,8 +267,8 @@ begin
         'Frontend Developer & UI/UX Designer',
         'PT Imersa Solusi Teknologi',
         'Internship',
-        '2025-01-01',
-        '2025-06-01',
+        '2023-11-01',
+        '2024-04-01',
         'Merancang dan mengimplementasikan website company profile menggunakan pendekatan UI/UX yang rapi, responsif, dan mudah dipahami pengguna.',
         array['Laravel', 'Blade', 'Bootstrap', 'Figma'],
         2
@@ -289,7 +289,7 @@ set
   headline_en = coalesce(headline_en, 'Full Stack Developer | UI/UX Enthusiast | Area Supervisor'),
   about_en = coalesce(
     about_en,
-    'I build websites, web-based applications, and clean responsive digital interfaces that focus on business needs. My focus is combining operational understanding, design, and engineering so the solutions are not only visually appealing but also useful.'
+    'I build websites, web-based applications, and clean responsive digital interfaces that focus on business needs. My focus is combining operational understanding, design, and engineering so the solutions are not only visually appealing but also useful. I completed a six-month internship (Nov 2023–Apr 2024) at PT Imersa Solusi Teknologi as a UI/UX Designer and Front-End Developer.'
   )
 where name = 'Tegar Sang Putra';
 
