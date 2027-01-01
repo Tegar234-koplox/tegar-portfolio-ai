@@ -64,6 +64,15 @@ export function FeaturedProjectsSection() {
                       {text.projects.role}: {role}
                     </p>
                     <p className="mt-4 font-medium leading-7 text-[#20364a] dark:text-[#e8f2f7]">{shortDescription}</p>
+                    {project.id === 'panasonic-hr' ? (
+                      <p className="mt-3 leading-7 text-[#20364a] dark:text-[#e8f2f7]">
+                        <strong className="font-bold">
+                          {language === 'en'
+                            ? 'All data displayed in this project portfolio is dummy data, as part of my professional commitment to protecting company data confidentiality.'
+                            : 'Seluruh data yang ditampilkan pada portofolio proyek ini adalah data dummy, sebagai bentuk etika profesional dalam menjaga kerahasiaan data perusahaan.'}
+                        </strong>
+                      </p>
+                    ) : null}
 
                     <div className="mt-6 grid gap-4 md:grid-cols-2">
                       <div className="border-2 border-[#241b15] bg-[#8fd3f4] p-4 shadow-[3px_3px_0_rgba(36,27,21,0.35)] dark:bg-[#31546b]">
